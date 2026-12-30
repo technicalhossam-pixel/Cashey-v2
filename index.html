@@ -14,17 +14,18 @@
       --acc: #22c55e;
       --err: #ef4444;
       --warn: #f59e0b;
+      --info: #38bdf8;
       --b: #262b36;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--txt); padding: 10px; font-size: 13px; }
-    .wrap { max-width: 820px; margin: auto; display: grid; gap: 8px; }
+    .wrap { max-width: 860px; margin: auto; display: grid; gap: 8px; }
     .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: var(--card); border: 1px solid var(--b); border-radius: 10px; padding: 8px 10px; }
     .brand { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--acc); }
-    .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
-    .tab { padding: 5px 10px; border-radius: 7px; border: 1px solid var(--b); background: var(--card2); color: var(--muted); cursor: pointer; font-size: 12px; }
-    .tab.active { background: #1e293b; color: var(--txt); border-color: #3b82f6; font-weight: 700; }
+    .tabs, .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+    .tab, .seg-btn { padding: 5px 10px; border-radius: 7px; border: 1px solid var(--b); background: var(--card2); color: var(--muted); cursor: pointer; font-size: 12px; }
+    .tab.active, .seg-btn.active { background: #1e293b; color: var(--txt); border-color: #3b82f6; font-weight: 700; }
     .balances { display: grid; grid-template-columns: repeat(4, minmax(110px, 1fr)); gap: 6px; }
     .bal { background: var(--card); border: 1px solid var(--b); border-radius: 8px; padding: 6px 8px; }
     .bal small { color: var(--muted); font-size: 11px; display: block; }
@@ -44,19 +45,33 @@
     td.note-col { white-space: normal; max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
     .in { color: var(--acc); }
     .out { color: var(--err); }
+    .warn-txt { color: var(--warn); }
+    .info-txt { color: var(--info); }
     .empty { text-align: center; color: var(--muted); padding: 14px; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+    .stats-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin-bottom: 8px; }
+    .kpi { background: var(--card2); border: 1px solid var(--b); border-radius: 8px; padding: 8px; }
+    .kpi small { color: var(--muted); font-size: 11px; display: block; }
+    .kpi strong { font-size: 14px; display: block; margin-top: 2px; }
+    .kpi em { font-style: normal; font-size: 10px; color: var(--muted); }
+    .focus-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-bottom: 8px; }
+    .focus-box { background: var(--card2); border: 1px solid var(--b); border-radius: 8px; padding: 9px; }
+    .focus-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 6px; }
+    .badge { font-size: 10px; padding: 2px 6px; border-radius: 99px; background: #1e293b; color: var(--info); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin-bottom: 8px; }
     .bar-row { margin-bottom: 6px; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 2px; }
-    .bar-bg { height: 7px; background: var(--card2); border-radius: 99px; overflow: hidden; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 2px; gap: 6px; }
+    .bar-bg { height: 7px; background: #0c0e13; border-radius: 99px; overflow: hidden; }
     .bar-fill { height: 100%; background: var(--acc); }
     .bar-fill.out { background: var(--err); }
+    .bar-fill.warn { background: var(--warn); }
     .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
     .chip { display: inline-flex; align-items: center; gap: 5px; background: var(--card2); border: 1px solid var(--b); border-radius: 99px; padding: 3px 8px; font-size: 11px; }
     .chip button { width: auto; height: auto; padding: 0; background: none; color: #f87171; }
     .hidden { display: none !important; }
     .actions-inline { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .actions-inline > * { flex: 1 1 130px; }
+    .insight { background: #131924; border: 1px solid #26364d; border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #dbeafe; margin-bottom: 8px; }
   </style>
 </head>
 <body>
@@ -128,18 +143,46 @@
 
     <!-- تبويب الإحصائيات -->
     <section id="tab-stats" class="card hidden">
+      <div class="stats-top">
+        <div class="seg" role="group" aria-label="فترة الإحصائيات">
+          <button type="button" class="seg-btn active" data-period="day">اليوم</button>
+          <button type="button" class="seg-btn" data-period="week">الأسبوع (7 أيام)</button>
+          <button type="button" class="seg-btn" data-period="month">الشهر الحالي</button>
+        </div>
+        <span id="periodRangeLabel" style="font-size:11px;color:var(--muted)"></span>
+      </div>
+
+      <div class="insight" id="smartInsight"></div>
+      <div class="kpi-grid" id="periodKpis"></div>
+
+      <div class="focus-grid" id="coreSplitGrid"></div>
+
       <div class="stats-grid">
         <div class="card" style="background:var(--card2)">
-          <div style="font-weight:700;margin-bottom:6px">ملخص عام (ج.م)</div>
-          <div id="generalStats"></div>
-        </div>
-        <div class="card" style="background:var(--card2)">
-          <div style="font-weight:700;margin-bottom:6px">توزيع المصاريف حسب القسم</div>
-          <div id="catStats"></div>
+          <div style="font-weight:700;margin-bottom:6px">باقي الأقسام (مصاريف الفترة)</div>
+          <div id="otherCatsStats"></div>
         </div>
         <div class="card" style="background:var(--card2)">
           <div style="font-weight:700;margin-bottom:6px">الرصيد الحالي حسب الوسيلة</div>
           <div id="methodStats"></div>
+        </div>
+      </div>
+
+      <div class="card" style="background:var(--card2)">
+        <div style="font-weight:700;margin-bottom:6px">مقارنة الأقسام عبر الفترات (مصروف ج.م)</div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>القسم</th>
+                <th>اليوم</th>
+                <th>الأسبوع</th>
+                <th>الشهر</th>
+                <th>حصة الشهر</th>
+              </tr>
+            </thead>
+            <tbody id="matrixBody"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -191,11 +234,14 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'road_cashflow_compact_v2';
-      const DEFAULT_CATEGORIES = ['انتقالات', 'البيت', 'المحل', 'السيارة', 'أكل وشرب'];
+      const STORAGE_KEY = 'road_cashflow_compact_v3';
+      const DEFAULT_CATEGORIES = ['البيت', 'المحل', 'انتقالات', 'السيارة', 'أكل وشرب'];
       const METHOD_LABELS = { Cash: 'كاش', Voda: 'فودافون كاش', Debit: 'ديبت' };
+      const PERIOD_LABELS = { day: 'اليوم', week: 'آخر 7 أيام', month: 'الشهر الحالي' };
 
+      let activePeriod = 'day';
       const memoryFallback = {};
+
       function readStorage() {
         try {
           const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -230,31 +276,83 @@
         items: Array.isArray(initial.items) ? initial.items : []
       };
 
-      function persist() {
-        writeStorage(state);
-      }
+      function persist() { writeStorage(state); }
 
       function fmt(n) {
         const num = Number(n) || 0;
         return num.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ج.م';
       }
 
-      function computeBalances() {
-        const current = { ...state.opening };
-        let totalIn = 0;
-        let totalOut = 0;
+      function escapeHtml(str) {
+        return String(str ?? '').replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function getPeriodBounds(period, now = new Date()) {
+        const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const msDay = 86400000;
+        if (period === 'day') {
+          return {
+            start: startOfDay,
+            end: new Date(startOfDay.getTime() + msDay),
+            prevStart: new Date(startOfDay.getTime() - msDay),
+            prevEnd: startOfDay,
+            label: startOfDay.toLocaleDateString('ar-EG', { dateStyle: 'full' })
+          };
+        }
+        if (period === 'week') {
+          const start = new Date(startOfDay.getTime() - 6 * msDay);
+          const prevEnd = start;
+          const prevStart = new Date(prevEnd.getTime() - 7 * msDay);
+          return {
+            start,
+            end: new Date(startOfDay.getTime() + msDay),
+            prevStart,
+            prevEnd,
+            label: `${start.toLocaleDateString('ar-EG', { dateStyle: 'short' })} ← ${now.toLocaleDateString('ar-EG', { dateStyle: 'short' })}`
+          };
+        }
+        const start = new Date(now.getFullYear(), now.getMonth(), 1);
+        const end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+        const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        return {
+          start,
+          end,
+          prevStart,
+          prevEnd: start,
+          label: now.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' })
+        };
+      }
+
+      function sumRange(start, end) {
+        let income = 0, expense = 0;
+        const byCatOut = {};
+        const byCatIn = {};
         for (const it of state.items) {
+          const t = new Date(it.ts || 0).getTime();
+          if (t < start.getTime() || t >= end.getTime()) continue;
           const amt = Number(it.amount) || 0;
+          const cat = it.category || 'عام';
           if (it.type === 'in') {
-            totalIn += amt;
-            current[it.method] = (current[it.method] || 0) + amt;
+            income += amt;
+            byCatIn[cat] = (byCatIn[cat] || 0) + amt;
           } else {
-            totalOut += amt;
-            current[it.method] = (current[it.method] || 0) - amt;
+            expense += amt;
+            byCatOut[cat] = (byCatOut[cat] || 0) + amt;
           }
         }
+        return { income, expense, net: income - expense, byCatOut, byCatIn };
+      }
+
+      function computeBalances() {
+        const current = { ...state.opening };
+        for (const it of state.items) {
+          const amt = Number(it.amount) || 0;
+          current[it.method] = (current[it.method] || 0) + (it.type === 'in' ? amt : -amt);
+        }
         const totalBalance = (current.Cash || 0) + (current.Voda || 0) + (current.Debit || 0);
-        return { current, totalBalance, totalIn, totalOut };
+        return { current, totalBalance };
       }
 
       function renderBalances() {
@@ -286,12 +384,6 @@
             ${state.categories.length > 1 ? `<button type="button" title="حذف" onclick="window.__delCat(${idx})">×</button>` : ''}
           </span>
         `).join('');
-      }
-
-      function escapeHtml(str) {
-        return String(str ?? '').replace(/[&<>"']/g, m => ({
-          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[m]));
       }
 
       function renderTransactions() {
@@ -332,33 +424,81 @@
       }
 
       function renderStats() {
-        const { current, totalBalance, totalIn, totalOut } = computeBalances();
-        const openingSum = (state.opening.Cash || 0) + (state.opening.Voda || 0) + (state.opening.Debit || 0);
+        const now = new Date();
+        const b = getPeriodBounds(activePeriod, now);
+        const cur = sumRange(b.start, b.end);
+        const prev = sumRange(b.prevStart, b.prevEnd);
 
-        document.getElementById('generalStats').innerHTML = `
-          <div class="bar-row"><div class="bar-head"><span>الأرصدة الافتتاحية</span><strong>${fmt(openingSum)}</strong></div></div>
-          <div class="bar-row"><div class="bar-head"><span>إجمالي الدخل</span><strong class="in">+${fmt(totalIn)}</strong></div></div>
-          <div class="bar-row"><div class="bar-head"><span>إجمالي المصاريف</span><strong class="out">-${fmt(totalOut)}</strong></div></div>
-          <div class="bar-row"><div class="bar-head"><span>الرصيد الحالي</span><strong class="${totalBalance >= 0 ? 'in' : 'out'}">${fmt(totalBalance)}</strong></div></div>
+        const dayB = getPeriodBounds('day', now);
+        const weekB = getPeriodBounds('week', now);
+        const monthB = getPeriodBounds('month', now);
+        const dayS = sumRange(dayB.start, dayB.end);
+        const weekS = sumRange(weekB.start, weekB.end);
+        const monthS = sumRange(monthB.start, monthB.end);
+
+        document.getElementById('periodRangeLabel').textContent = `${PERIOD_LABELS[activePeriod]}: ${b.label}`;
+
+        // لمسة ذكية: مقارنة الصافي + أعلى قسم صارف + معدل الصرف اليومي
+        const diffNet = cur.net - prev.net;
+        const topCat = Object.entries(cur.byCatOut).sort((a, b) => b[1] - a[1])[0];
+        const daysElapsed = activePeriod === 'day' ? 1 : activePeriod === 'week' ? 7 : Math.max(1, now.getDate());
+        const burnRate = cur.expense / daysElapsed;
+        const coverage = cur.income > 0 ? Math.round((cur.expense / cur.income) * 100) : null;
+
+        const insightParts = [
+          `مقارنة بالفترة السابقة: الصافي ${diffNet >= 0 ? 'أفضل' : 'أقل'} بـ <strong>${fmt(Math.abs(diffNet))}</strong>.`,
+          `متوسط الصرف اليومي: <strong>${fmt(burnRate)}</strong>.`
+        ];
+        if (topCat) insightParts.push(`أعلى قسم صرفاً: <strong>${escapeHtml(topCat[0])}</strong> (${fmt(topCat[1])}).`);
+        if (coverage !== null) insightParts.push(`استهلاك الدخل: <strong>${coverage}%</strong>.`);
+        document.getElementById('smartInsight').innerHTML = insightParts.join(' ');
+
+        document.getElementById('periodKpis').innerHTML = `
+          <div class="kpi"><small>دخل الفترة</small><strong class="in">+${fmt(cur.income)}</strong><em>السابق: ${fmt(prev.income)}</em></div>
+          <div class="kpi"><small>مصروف الفترة</small><strong class="out">-${fmt(cur.expense)}</strong><em>السابق: ${fmt(prev.expense)}</em></div>
+          <div class="kpi"><small>صافي الفترة</small><strong class="${cur.net >= 0 ? 'in' : 'out'}">${fmt(cur.net)}</strong><em>السابق: ${fmt(prev.net)}</em></div>
+          <div class="kpi"><small>معدل الصرف / يوم</small><strong class="warn-txt">${fmt(burnRate)}</strong><em>على مدار ${daysElapsed} يوم</em></div>
         `;
 
-        const catTotals = {};
-        for (const it of state.items) {
-          if (it.type === 'out') {
-            catTotals[it.category] = (catTotals[it.category] || 0) + (Number(it.amount) || 0);
-          }
-        }
-        const entries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
-        const maxCat = entries[0]?.[1] || 1;
-        document.getElementById('catStats').innerHTML = entries.length
-          ? entries.map(([cat, val]) => `
+        // فصل صريح: البيت vs المحل
+        const coreCats = ['البيت', 'المحل'];
+        document.getElementById('coreSplitGrid').innerHTML = coreCats.map(cat => {
+          const outVal = cur.byCatOut[cat] || 0;
+          const inVal = cur.byCatIn[cat] || 0;
+          const netVal = inVal - outVal;
+          const ratio = inVal > 0 ? Math.min(100, Math.round((outVal / inVal) * 100)) : (outVal > 0 ? 100 : 0);
+          const barClass = inVal > 0 && outVal > inVal ? 'out' : (ratio >= 75 ? 'warn' : '');
+          return `
+            <div class="focus-box">
+              <div class="focus-head">
+                <span>قسم ${escapeHtml(cat)}</span>
+                <span class="badge">${PERIOD_LABELS[activePeriod]}</span>
+              </div>
+              <div class="bar-head"><span>مصروف: <strong class="out">${fmt(outVal)}</strong></span><span>دخل: <strong class="in">${fmt(inVal)}</strong></span></div>
+              <div class="bar-bg" style="margin:5px 0"><div class="bar-fill ${barClass}" style="width:${ratio}%"></div></div>
+              <div class="bar-head" style="color:var(--muted)"><span>الصافي: <strong class="${netVal >= 0 ? 'in' : 'out'}">${fmt(netVal)}</strong></span><span>نسبة الصرف: ${inVal > 0 ? ratio + '%' : 'بدون دخل'}</span></div>
+            </div>
+          `;
+        }).join('');
+
+        // باقي الأقسام
+        const allCats = Array.from(new Set([...state.categories, ...Object.keys(cur.byCatOut)]));
+        const otherEntries = allCats
+          .filter(c => !coreCats.includes(c))
+          .map(c => [c, cur.byCatOut[c] || 0])
+          .sort((a, b) => b[1] - a[1]);
+        const maxOther = Math.max(1, ...otherEntries.map(e => e[1]));
+        document.getElementById('otherCatsStats').innerHTML = otherEntries.length
+          ? otherEntries.map(([cat, val]) => `
               <div class="bar-row">
                 <div class="bar-head"><span>${escapeHtml(cat)}</span><span>${fmt(val)}</span></div>
-                <div class="bar-bg"><div class="bar-fill out" style="width:${Math.min(100, (val / maxCat) * 100)}%"></div></div>
+                <div class="bar-bg"><div class="bar-fill out" style="width:${Math.min(100, (val / maxOther) * 100)}%"></div></div>
               </div>
             `).join('')
-          : '<div style="color:var(--muted)">لا توجد مصاريف بعد.</div>';
+          : '<div style="color:var(--muted)">لا توجد أقسام إضافية.</div>';
 
+        // الأرصدة الحالية حسب الوسيلة
+        const { current } = computeBalances();
         const maxBal = Math.max(1, ...Object.values(current).map(v => Math.abs(v || 0)));
         document.getElementById('methodStats').innerHTML = ['Cash', 'Voda', 'Debit'].map(m => {
           const val = current[m] || 0;
@@ -367,6 +507,31 @@
               <div class="bar-head"><span>${METHOD_LABELS[m]}</span><strong class="${val >= 0 ? 'in' : 'out'}">${fmt(val)}</strong></div>
               <div class="bar-bg"><div class="bar-fill ${val < 0 ? 'out' : ''}" style="width:${Math.min(100, (Math.abs(val) / maxBal) * 100)}%"></div></div>
             </div>
+          `;
+        }).join('');
+
+        // مصفوفة الأقسام عبر الفترات
+        const matrixCats = Array.from(new Set([
+          ...coreCats,
+          ...state.categories,
+          ...Object.keys(dayS.byCatOut),
+          ...Object.keys(weekS.byCatOut),
+          ...Object.keys(monthS.byCatOut)
+        ]));
+        document.getElementById('matrixBody').innerHTML = matrixCats.map(cat => {
+          const dVal = dayS.byCatOut[cat] || 0;
+          const wVal = weekS.byCatOut[cat] || 0;
+          const mVal = monthS.byCatOut[cat] || 0;
+          const share = monthS.expense > 0 ? Math.round((mVal / monthS.expense) * 100) : 0;
+          const isCore = coreCats.includes(cat);
+          return `
+            <tr>
+              <td><strong>${escapeHtml(cat)}</strong>${isCore ? ' <span class="badge">أساسي</span>' : ''}</td>
+              <td class="out">${fmt(dVal)}</td>
+              <td class="out">${fmt(wVal)}</td>
+              <td class="out">${fmt(mVal)}</td>
+              <td style="color:var(--muted)">${share}%</td>
+            </tr>
           `;
         }).join('');
       }
@@ -397,13 +562,21 @@
         });
       });
 
+      // فترات الإحصائيات
+      document.querySelectorAll('.seg-btn[data-period]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activePeriod = btn.dataset.period;
+          document.querySelectorAll('.seg-btn[data-period]').forEach(b => b.classList.toggle('active', b === btn));
+          renderStats();
+        });
+      });
+
       // إضافة حركة
       document.getElementById('txForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const msg = document.getElementById('formMsg');
         const type = document.getElementById('type').value;
-        const rawAmt = document.getElementById('amount').value;
-        const amount = Number(rawAmt);
+        const amount = Number(document.getElementById('amount').value);
         const method = document.getElementById('method').value;
         const category = document.getElementById('category').value || 'عام';
         const note = document.getElementById('note').value.trim();
@@ -416,12 +589,7 @@
 
         state.items.unshift({
           id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          type,
-          amount,
-          method,
-          category,
-          note,
-          ts: new Date().toISOString()
+          type, amount, method, category, note, ts: new Date().toISOString()
         });
         persist();
 
@@ -436,109 +604,4 @@
         renderStats();
       });
 
-      // الفلاتر
-      ['searchInput', 'filterType', 'filterMethod'].forEach(id => {
-        document.getElementById(id).addEventListener('input', renderTransactions);
-        document.getElementById(id).addEventListener('change', renderTransactions);
-      });
-
-      // حذف حركة
-      window.__delTx = (id) => {
-        state.items = state.items.filter(x => x.id !== id);
-        persist();
-        renderBalances();
-        renderTransactions();
-        renderStats();
-      };
-
-      // حفظ الأرصدة الافتتاحية
-      document.getElementById('saveOpeningBtn').addEventListener('click', () => {
-        state.opening = {
-          Cash: Number(document.getElementById('openCash').value) || 0,
-          Voda: Number(document.getElementById('openVoda').value) || 0,
-          Debit: Number(document.getElementById('openDebit').value) || 0
-        };
-        persist();
-        renderBalances();
-        renderStats();
-        const m = document.getElementById('openingMsg');
-        m.style.color = 'var(--acc)';
-        m.textContent = 'تم حفظ الأرصدة الافتتاحية.';
-        setTimeout(() => { m.textContent = ''; m.style.color = 'var(--warn)'; }, 1800);
-      });
-
-      // إضافة وحذف الأقسام
-      document.getElementById('addCatBtn').addEventListener('click', () => {
-        const inp = document.getElementById('newCatInput');
-        const name = inp.value.trim();
-        if (!name) return;
-        if (!state.categories.includes(name)) {
-          state.categories.push(name);
-          persist();
-          renderCategories();
-        }
-        inp.value = '';
-      });
-      window.__delCat = (idx) => {
-        if (state.categories.length <= 1) return;
-        state.categories.splice(idx, 1);
-        persist();
-        renderCategories();
-      };
-
-      // تصدير CSV
-      document.getElementById('exportCsvBtn').addEventListener('click', () => {
-        const headers = ['id', 'type', 'category', 'method', 'amount', 'note', 'timestamp'];
-        const rows = state.items.map(x => headers.map(h => `"${String(x[h] ?? '').replace(/"/g, '""')}"`).join(','));
-        const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-        a.download = 'road-expenses.csv';
-        a.click();
-      });
-
-      // تصدير واستيراد JSON
-      document.getElementById('exportJsonBtn').addEventListener('click', () => {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-        a.download = 'road-expenses-backup.json';
-        a.click();
-      });
-      document.getElementById('importJsonInput').addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result || '{}'));
-            state = {
-              opening: {
-                Cash: Number(parsed.opening?.Cash) || 0,
-                Voda: Number(parsed.opening?.Voda) || 0,
-                Debit: Number(parsed.opening?.Debit) || 0
-              },
-              categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : [...DEFAULT_CATEGORIES],
-              items: Array.isArray(parsed.items) ? parsed.items : []
-            };
-            persist();
-            renderAll();
-          } catch (_) {
-            alert('ملف JSON غير صالح.');
-          }
-        };
-        reader.readAsText(file);
-      });
-
-      // مسح الكل
-      document.getElementById('resetAllBtn').addEventListener('click', () => {
-        if (!confirm('مسح كل الأرصدة والحركات نهائياً؟')) return;
-        state = { opening: { Cash: 0, Voda: 0, Debit: 0 }, categories: [...DEFAULT_CATEGORIES], items: [] };
-        persist();
-        renderAll();
-      });
-
-      renderAll();
-    })();
-  </script>
-</body>
-</html>
+      ['searchInput', 'filterType', 'filterMethod'].forEach(
