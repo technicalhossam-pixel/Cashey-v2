@@ -604,4 +604,105 @@
         renderStats();
       });
 
-      ['searchInput', 'filterType', 'filterMethod'].forEach(
+      ['searchInput', 'filterType', 'filterMethod'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderTransactions);
+        document.getElementById(id).addEventListener('change', renderTransactions);
+      });
+
+      window.__delTx = (id) => {
+        state.items = state.items.filter(x => x.id !== id);
+        persist();
+        renderBalances();
+        renderTransactions();
+        renderStats();
+      };
+
+      document.getElementById('saveOpeningBtn').addEventListener('click', () => {
+        state.opening = {
+          Cash: Number(document.getElementById('openCash').value) || 0,
+          Voda: Number(document.getElementById('openVoda').value) || 0,
+          Debit: Number(document.getElementById('openDebit').value) || 0
+        };
+        persist();
+        renderBalances();
+        renderStats();
+        const m = document.getElementById('openingMsg');
+        m.style.color = 'var(--acc)';
+        m.textContent = 'تم حفظ الأرصدة الافتتاحية.';
+        setTimeout(() => { m.textContent = ''; m.style.color = 'var(--warn)'; }, 1800);
+      });
+
+      document.getElementById('addCatBtn').addEventListener('click', () => {
+        const inp = document.getElementById('newCatInput');
+        const name = inp.value.trim();
+        if (!name) return;
+        if (!state.categories.includes(name)) {
+          state.categories.push(name);
+          persist();
+          renderCategories();
+          renderStats();
+        }
+        inp.value = '';
+      });
+      window.__delCat = (idx) => {
+        if (state.categories.length <= 1) return;
+        state.categories.splice(idx, 1);
+        persist();
+        renderCategories();
+        renderStats();
+      };
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const headers = ['id', 'type', 'category', 'method', 'amount', 'note', 'timestamp'];
+        const rows = state.items.map(x => headers.map(h => `"${String(x[h] ?? '').replace(/"/g, '""')}"`).join(','));
+        const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        a.download = 'road-expenses.csv';
+        a.click();
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+        a.download = 'road-expenses-backup.json';
+        a.click();
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            state = {
+              opening: {
+                Cash: Number(parsed.opening?.Cash) || 0,
+                Voda: Number(parsed.opening?.Voda) || 0,
+                Debit: Number(parsed.opening?.Debit) || 0
+              },
+              categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : [...DEFAULT_CATEGORIES],
+              items: Array.isArray(parsed.items) ? parsed.items : []
+            };
+            persist();
+            renderAll();
+          } catch (_) {
+            alert('ملف JSON غير صالح.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('resetAllBtn').addEventListener('click', () => {
+        if (!confirm('مسح كل الأرصدة والحركات نهائياً؟')) return;
+        state = { opening: { Cash: 0, Voda: 0, Debit: 0 }, categories: [...DEFAULT_CATEGORIES], items: [] };
+        persist();
+        renderAll();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
